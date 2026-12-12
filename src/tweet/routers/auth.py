@@ -18,6 +18,57 @@ router = APIRouter()
 
 dbSession = Annotated[Session, Depends(get_db)]
 
+# login
+@router.post("/login")
+def loginUser(db:dbSession,username:str=Body(...), password:str = Body(...)):
+    try:
+        user = db.scalar(select(User).where(User.username == username))
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Database failed to retrieve user") from exc
+    
+    if user is None:
+        raise HTTPException(detail="User not found", status_code=status.HTTP_404_NOT_FOUND)
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is inactive"
+        )
+    
+    if not verifyPassword(password, user.password):
+        raise HTTPException(detail="Invalid Password", status_code=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        db.execute(update(UserSession)
+            .where(
+                UserSession.user_id == user.user_id,
+                UserSession.is_revoked.is_(False)
+            )
+            .values(is_revoked= True)
+            )
+
+        # token = ''.join(random.choices(string.ascii_letters + string.digits, k=6)) #generating random token
+
+        token = secrets.token_urlsafe(32) #generates a cryptographically secure random token.
+        token_hash = hashToken(token) #converts that token into a SHA-256 hash
+
+        expires_at = datetime.now(timezone.utc)+timedelta(days=7) #This sets the session expiry to seven days after login. 
+
+        new_session = UserSession(
+            user_id = user.user_id,
+            token_hash = token_hash,
+            expires_at = expires_at
+        )
+
+        db.add(new_session)
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(detail="Failed to create login session", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from exc
+
+    return JSONResponse(content={"msg": "login successful","token": f"Bearer {token}"},status_code=status.HTTP_200_OK)
+
+
 # identifies and returns the valid session.
 def getCurrentSession(request: Request, db: dbSession):
     token = request.headers.get("Authorization")
@@ -84,65 +135,6 @@ def getCurrentUser(db:dbSession, current_session:UserSession | None = Depends(ge
 #     return None
 # this method tells -> This request is coming from user x and the request is authenticated
 
-
-
-# login
-@router.post("/login")
-def loginUser(db:dbSession,username:str=Body(...), password:str = Body(...)):
-    try:
-        user = db.scalar(select(User).where(User.username == username))
-    except SQLAlchemyError as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Database failed to retrieve user") from exc
-    
-    if user is None:
-        raise HTTPException(detail="User not found", status_code=status.HTTP_404_NOT_FOUND)
-
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Your account is inactive"
-        )
-    
-    if not verifyPassword(password, user.password):
-        raise HTTPException(detail="Invalid Password", status_code=status.HTTP_400_BAD_REQUEST)
-    
-    try:
-        db.execute(update(UserSession)
-            .where(
-                UserSession.user_id == user.user_id,
-                UserSession.is_revoked.is_(False)
-            )
-            .values(is_revoked= True)
-            )
-
-        # token = ''.join(random.choices(string.ascii_letters + string.digits, k=6)) #generating random token
-
-        token = secrets.token_urlsafe(32) #generates a cryptographically secure random token.
-        token_hash = hashToken(token) #converts that token into a SHA-256 hash
-
-        expires_at = datetime.now(timezone.utc)+timedelta(days=7) #This sets the session expiry to seven days after login. 
-
-        new_session = UserSession(
-            user_id = user.user_id,
-            token_hash = token_hash,
-            expires_at = expires_at
-        )
-        db.add(new_session)
-        db.commit()
-    except SQLAlchemyError as exc:
-        db.rollback()
-        raise HTTPException(detail="Failed to create login session", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from exc
-
-    return JSONResponse(content={"msg": "login successful","token": f"Bearer {token}"},status_code=status.HTTP_200_OK)
-
-    #Old Way:
-    # Creating a list containing everything except this that user's tokens, then put those contents back into the existing TOKENS list.
-    # TOKENS[:] = [tk for tk in TOKENS if tk.get("user_id") != user.user_id]
-
-    # appending new token
-    # TOKENS.append({"token":token, "user_id":user.user_id})
-    # return JSONResponse(content={"msg":"login successful", "token": f'Bearer {token}'}, status_code=status.HTTP_200_OK)
-       
 
 
 @router.post("/logout")
