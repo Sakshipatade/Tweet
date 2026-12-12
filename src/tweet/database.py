@@ -21,6 +21,8 @@ SessionLocal = sessionmaker(
     ) #it creates db sessions using the engine
 
 
+
+
 def get_db():
     db = SessionLocal()
 
