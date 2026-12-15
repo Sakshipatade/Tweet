@@ -252,7 +252,7 @@ def getSpecificCommentOfSpecificPost(post_id:int, comment_id:int,db:dbSession, c
     return comment
 
 # update existing comment only by the author of that comment
-@router.put("/comments/{comment_id}", response_model=list[CommentResponse])
+@router.put("/comments/{comment_id}", response_model=CommentResponse)
 def updateComment(comment_id:int, comment:CommentUpdate, db:dbSession, current_user:User|None = Depends(getCurrentUser)):
     if current_user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "User is Unauthorized")
