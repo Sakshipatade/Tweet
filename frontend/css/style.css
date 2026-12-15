@@ -129,3 +129,88 @@ body {
         padding: 28px 22px;
     }
 }
+
+/* Posts Section */
+
+.posts-section {
+    max-width: 700px;
+    margin: 30px auto;
+}
+
+.post-card {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.post-card h3 {
+    color: #496b9b;
+    margin-bottom: 10px;
+}
+
+.post-card p {
+    color: #333333;
+    margin-bottom: 12px;
+}
+
+.post-card small {
+    color: #888888;
+}
+
+.create-post-section {
+    max-width: 700px;
+    margin: 30px auto;
+}
+
+#createPostForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#postContent {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    resize: vertical;
+}
+
+#createPostForm button {
+    padding: 12px;
+    background-color: #496b9b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit-button,
+.delete-button {
+    padding: 8px 14px;
+    margin: 12px 8px 0 0;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+}
+
+.edit-button {
+    background-color: #496b9b;
+}
+
+.delete-button {
+    background-color: #d9534f;
+}
+
+.edit-button:hover {
+    background-color: #36547d;
+}
+
+.delete-button:hover {
+    background-color: #b52b27;
+}

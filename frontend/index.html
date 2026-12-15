@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Tweet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="home-container">
+        <h1>Welcome to Tweet!</h1>
+
+        <div class="profile-card">
+            <h2>Your Profile</h2>
+            <p>User ID: <span id="userId"></span></p>
+            <p>Username: <span id="username"></span></p>
+        </div>
+
+        <button id="logoutButton">Logout</button>
+
+        <section class="create-post-section">
+            <h2>Create a Post</h2>
+            <form id="createPostForm">
+                <textarea
+                id="postContent"
+                placeholder="What's on your mind?"
+                required></textarea>
+                <button type="submit">Publish Post</button>
+            </form>
+            <p id="createPostMessage"></p>
+        </section>
+        
+
+        <section class="posts-section">
+            <h2>Latest Posts</h2>
+            <p id="postsMessage"></p>
+            <div id="postsContainer"><!-- Posts will appear here --></div>
+        </section>
+
+        <p id="homeMessage"></p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/posts.js"></script>
+
+</body>
+</html>
