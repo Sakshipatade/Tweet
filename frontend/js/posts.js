@@ -1,25 +1,15 @@
 
 async function loadPosts() {
-
     const postsContainer = document.getElementById("postsContainer");
     const postsMessage = document.getElementById("postsMessage");
 
     try {
-
-        // Get the currently logged-in user
         const currentUser = await apiRequest(
-            "/users/profile",
-            "GET",
-            null,
-            true
+            "/users/profile", "GET", null, true
         );
 
-        // Get all posts
         const posts = await apiRequest(
-            "/posts",
-            "GET",
-            null,
-            true
+            "/posts", "GET", null, true
         );
 
         postsContainer.innerHTML = "";
@@ -31,8 +21,7 @@ async function loadPosts() {
 
         postsMessage.textContent = "";
 
-        posts.forEach(function (post) {
-
+        for (const post of posts) {
             const postCard = document.createElement("div");
             postCard.className = "post-card";
 
@@ -45,13 +34,9 @@ async function loadPosts() {
             const date = document.createElement("small");
             date.textContent = new Date(post.created_at).toLocaleString();
 
-            postCard.appendChild(username);
-            postCard.appendChild(content);
-            postCard.appendChild(date);
+            postCard.append(username, content, date);
 
-            // Show Edit and Delete buttons only for own posts
             if (post.user_id === currentUser.user_id) {
-
                 const editButton = document.createElement("button");
                 editButton.textContent = "Edit";
                 editButton.className = "edit-button";
@@ -68,30 +53,221 @@ async function loadPosts() {
                     deletePost(post.post_id);
                 });
 
-                postCard.appendChild(editButton);
-                postCard.appendChild(deleteButton);
+                postCard.append(editButton, deleteButton);
             }
 
+            // Comments section for this post
+            const commentsSection = document.createElement("div");
+            commentsSection.className = "comments-section";
+
+            const commentsHeading = document.createElement("h4");
+            commentsHeading.textContent = "Comments";
+
+            const commentsContainer = document.createElement("div");
+            commentsContainer.className = "comments-container";
+
+            commentsSection.append(commentsHeading, commentsContainer);
+
+            // Add comment form
+            const commentForm = document.createElement("form");
+            commentForm.className = "comment-form";
+
+            const commentInput = document.createElement("input");
+            commentInput.type = "text";
+            commentInput.placeholder = "Write a comment...";
+            commentInput.required = true;
+
+            const commentButton = document.createElement("button");
+            commentButton.type = "submit";
+            commentButton.textContent = "Comment";
+
+            const commentMessage = document.createElement("p");
+
+            commentForm.append(
+                commentInput,
+                commentButton,
+                commentMessage
+            );
+
+            commentForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const commentContent = commentInput.value.trim();
+
+                if (!commentContent) {
+                    commentMessage.textContent = "Comment cannot be empty.";
+                    return;
+                }
+
+                try {
+                    await apiRequest(
+                        "/comments",
+                        "POST",
+                        {
+                            post_id: post.post_id,
+                            comment_content: commentContent
+                        },
+                        true
+                    );
+
+                    commentInput.value = "";
+                    commentMessage.textContent = "";
+
+                    await loadComments(
+                        post,
+                        commentsContainer,
+                        currentUser
+                    );
+
+                } catch (error) {
+                    commentMessage.textContent = error.message;
+                }
+            });
+
+            commentsSection.appendChild(commentForm);
+            postCard.appendChild(commentsSection);
             postsContainer.appendChild(postCard);
 
-        });
+            await loadComments(post, commentsContainer, currentUser);
+        }
 
     } catch (error) {
-
         postsMessage.textContent = error.message;
-
     }
 }
 
 
-// Edit Post
-async function editPost(post) {
+// Load comments for one post
+async function loadComments(post, commentsContainer, currentUser) {
+    commentsContainer.innerHTML = "";
 
-    const updatedContent = prompt("Edit your post:", post.content);
+    try {
+        const comments = await apiRequest(
+            `/posts/${post.post_id}/comments`,
+            "GET",
+            null,
+            true
+        );
 
-    if (updatedContent === null) {
+        if (comments.length === 0) {
+            commentsContainer.textContent = "No comments yet.";
+            return;
+        }
+
+        comments.forEach(function (comment) {
+            const commentCard = document.createElement("div");
+            commentCard.className = "comment-card";
+
+            const commentUsername = document.createElement("strong");
+            commentUsername.textContent = comment.username;
+
+            const commentContent = document.createElement("p");
+            commentContent.textContent = comment.comment_content;
+
+            const commentDate = document.createElement("small");
+            commentDate.textContent = new Date(comment.created_at).toLocaleString();
+
+            commentCard.append(commentUsername, commentContent, commentDate);
+
+            // Only show controls for the comment owner
+            if (comment.user_id === currentUser.user_id) {
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.className = "edit-button";
+
+                editButton.addEventListener("click", async function () {
+                    await editComment(
+                        comment,
+                        post,
+                        commentsContainer,
+                        currentUser
+                    );
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+
+                deleteButton.addEventListener("click", async function () {
+                    await deleteComment(
+                        comment.comment_id,
+                        post,
+                        commentsContainer,
+                        currentUser
+                    );
+                });
+
+                commentCard.append(editButton, deleteButton);
+            }
+
+            commentsContainer.appendChild(commentCard);
+        });
+
+    } catch (error) {
+        commentsContainer.textContent = error.message;
+    }
+}
+
+
+// Edit comment
+async function editComment(comment, post, commentsContainer, currentUser) {
+    const updatedContent = prompt(
+        "Edit your comment:",
+        comment.comment_content
+    );
+
+    if (updatedContent === null) return;
+
+    const commentContent = updatedContent.trim();
+
+    if (!commentContent) {
+        alert("Comment cannot be empty.");
         return;
     }
+
+    try {
+        await apiRequest(
+            `/comments/${comment.comment_id}`,
+            "PUT",
+            { comment_content: commentContent },
+            true
+        );
+
+        await loadComments(post, commentsContainer, currentUser);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// Delete comment
+async function deleteComment(commentId, post, commentsContainer, currentUser) {
+    if (!confirm("Are you sure you want to delete this comment?")) {
+        return;
+    }
+
+    try {
+        await apiRequest(
+            `/comments/${commentId}`,
+            "DELETE",
+            null,
+            true
+        );
+
+        await loadComments(post, commentsContainer, currentUser);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// Edit post
+async function editPost(post) {
+    const updatedContent = prompt("Edit your post:", post.content);
+
+    if (updatedContent === null) return;
 
     const content = updatedContent.trim();
 
@@ -101,37 +277,29 @@ async function editPost(post) {
     }
 
     try {
-
         await apiRequest(
             `/posts/${post.post_id}`,
             "PUT",
-            { content: content },
+            { content },
             true
         );
 
         alert("Post updated successfully!");
-
         await loadPosts();
 
     } catch (error) {
-
         alert(error.message);
-
     }
 }
 
 
-// Delete Post
+// Delete post
 async function deletePost(postId) {
-
-    const confirmDelete = confirm("Are you sure you want to delete this post?");
-
-    if (!confirmDelete) {
+    if (!confirm("Are you sure you want to delete this post?")) {
         return;
     }
 
     try {
-
         await apiRequest(
             `/posts/${postId}`,
             "DELETE",
@@ -140,25 +308,18 @@ async function deletePost(postId) {
         );
 
         alert("Post deleted successfully!");
-
         await loadPosts();
 
     } catch (error) {
-
         alert(error.message);
-
     }
 }
 
 
-loadPosts();
-
-
-// Create Post
+// Create post
 const createPostForm = document.getElementById("createPostForm");
 
 createPostForm.addEventListener("submit", async function (event) {
-
     event.preventDefault();
 
     const content = document.getElementById("postContent").value.trim();
@@ -170,26 +331,24 @@ createPostForm.addEventListener("submit", async function (event) {
     }
 
     try {
-
-        const result = await apiRequest(
+        await apiRequest(
             "/posts",
             "POST",
-            { content: content },
+            { content },
             true
         );
 
-        message.textContent = result;
+        message.textContent = "Post created successfully!";
         message.style.color = "green";
 
         createPostForm.reset();
-
         await loadPosts();
 
     } catch (error) {
-
         message.textContent = error.message;
         message.style.color = "red";
-
     }
-
 });
+
+
+loadPosts();
