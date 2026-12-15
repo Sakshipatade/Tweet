@@ -1,3 +1,9 @@
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tweet.models.post import Post
+    from tweet.models.comment import Comment
+
 from datetime import datetime
 
 from sqlalchemy import String, DateTime, Boolean, true, func, Identity
@@ -21,3 +27,4 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=true())
 
     posts: Mapped[list["Post"]] = relationship(back_populates="user")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="user")
