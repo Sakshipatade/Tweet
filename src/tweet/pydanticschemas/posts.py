@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, AliasPath, Field
 
 class PostCreate(BaseModel):
     content:str 
@@ -9,9 +9,11 @@ class PostUpdate(BaseModel):
     content:str
 
 class PostResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True) #reads value from SQLAlchemy objects
-    post_id:int
-    user_id:int
-    content:str
-    created_at:datetime
-    updated_at:datetime
+    model_config = ConfigDict(from_attributes=True)
+
+    post_id: int
+    user_id: int
+    username: str = Field(validation_alias=AliasPath("user", "username"))
+    content: str
+    created_at: datetime
+    updated_at: datetime
