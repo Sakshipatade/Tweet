@@ -17,3 +17,10 @@ class PostResponse(BaseModel):
     content: str
     created_at: datetime
     updated_at: datetime
+
+class PaginatedPostsResponse(BaseModel):
+    posts: list[PostResponse]
+    total_posts: int
+    page: int
+    page_size: int
+    total_pages: int
