@@ -1,9 +1,9 @@
-from fastapi import APIRouter,status, HTTPException,Depends
+from fastapi import APIRouter,status, HTTPException,Depends, Query
 from fastapi.responses import JSONResponse
 from tweet.routers.auth import getCurrentUser
-from tweet.pydanticschemas.posts import PostCreate, PostResponse, PostUpdate
+from tweet.pydanticschemas.posts import PostCreate, PostResponse, PostUpdate, PaginatedPostsResponse
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -42,17 +42,53 @@ def createPost(post:PostCreate,db:dbSession,current_user:User | None = Depends(g
     
     return JSONResponse(content="Post created successfully..", status_code=status.HTTP_201_CREATED)
 
-# getting all posts
-@router.get("/posts", response_model=list[PostResponse])
-def getAllPosts(db:dbSession, current_user:User|None=Depends(getCurrentUser)):
+# Get all posts with pagination
+@router.get("/posts", response_model=PaginatedPostsResponse)
+def getAllPosts(
+    db: dbSession,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=5, ge=1, le=100),
+    current_user: User | None = Depends(getCurrentUser)
+):
     if current_user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "User is Unauthorized")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User is Unauthorized"
+        )
+
+    # Calculate offset
+    offset = (page - 1) * page_size
+
     try:
-        posts = db.scalars(select(Post)).all()
+        # Get total number of posts
+        total_posts = db.scalar(
+            select(func.count()).select_from(Post)
+        ) or 0
+
+        # Get posts for the requested page
+        posts = db.scalars(
+            select(Post)
+            .order_by(Post.created_at.desc(), Post.post_id.desc())
+            .limit(page_size)
+            .offset(offset)
+        ).all()
+
     except SQLAlchemyError as exc:
-        raise HTTPException(detail="Database failed to retrieve posts", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)from exc
-    
-    return posts
+        raise HTTPException(
+            detail="Database failed to retrieve posts",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+        ) from exc
+
+    # Calculate total pages
+    total_pages = (total_posts + page_size - 1) // page_size
+
+    return {
+        "posts": posts,
+        "total_posts": total_posts,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": total_pages
+    }
 
 
 # getting post of loggedIn user or getting my posts 
