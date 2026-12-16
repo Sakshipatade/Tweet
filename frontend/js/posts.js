@@ -1,4 +1,47 @@
 
+let currentPage = 1;
+const pageSize = 5;
+let totalPages = 0;
+
+
+// Display pagination controls
+function displayPagination() {
+    const controls = document.getElementById("paginationControls");
+
+    controls.innerHTML = "";
+
+    if (totalPages === 0) return;
+
+    const previousButton = document.createElement("button");
+    previousButton.textContent = "Previous";
+    previousButton.disabled = currentPage === 1;
+
+    previousButton.addEventListener("click", function () {
+        if (currentPage > 1) {
+            currentPage--;
+            loadPosts();
+        }
+    });
+
+    const pageInfo = document.createElement("span");
+    pageInfo.textContent = ` Page ${currentPage} of ${totalPages} `;
+
+    const nextButton = document.createElement("button");
+    nextButton.textContent = "Next";
+    nextButton.disabled = currentPage === totalPages;
+
+    nextButton.addEventListener("click", function () {
+        if (currentPage < totalPages) {
+            currentPage++;
+            loadPosts();
+        }
+    });
+
+    controls.append(previousButton, pageInfo, nextButton);
+}
+
+
+// Load posts
 async function loadPosts() {
     const postsContainer = document.getElementById("postsContainer");
     const postsMessage = document.getElementById("postsMessage");
@@ -8,14 +51,21 @@ async function loadPosts() {
             "/users/profile", "GET", null, true
         );
 
-        const posts = await apiRequest(
-            "/posts", "GET", null, true
+        const result = await apiRequest(
+            `/posts?page=${currentPage}&page_size=${pageSize}`,
+            "GET",
+            null,
+            true
         );
+
+        const posts = result.posts;
+        totalPages = result.total_pages;
 
         postsContainer.innerHTML = "";
 
         if (posts.length === 0) {
             postsMessage.textContent = "No posts available.";
+            document.getElementById("paginationControls").innerHTML = "";
             return;
         }
 
@@ -36,6 +86,7 @@ async function loadPosts() {
 
             postCard.append(username, content, date);
 
+            // Edit and delete buttons for own posts
             if (post.user_id === currentUser.user_id) {
                 const editButton = document.createElement("button");
                 editButton.textContent = "Edit";
@@ -56,7 +107,7 @@ async function loadPosts() {
                 postCard.append(editButton, deleteButton);
             }
 
-            // Comments section for this post
+            // Comments section
             const commentsSection = document.createElement("div");
             commentsSection.className = "comments-section";
 
@@ -131,6 +182,9 @@ async function loadPosts() {
             await loadComments(post, commentsContainer, currentUser);
         }
 
+        // Display pagination only once after rendering posts
+        displayPagination();
+
     } catch (error) {
         postsMessage.textContent = error.message;
     }
@@ -165,9 +219,15 @@ async function loadComments(post, commentsContainer, currentUser) {
             commentContent.textContent = comment.comment_content;
 
             const commentDate = document.createElement("small");
-            commentDate.textContent = new Date(comment.created_at).toLocaleString();
+            commentDate.textContent = new Date(
+                comment.created_at
+            ).toLocaleString();
 
-            commentCard.append(commentUsername, commentContent, commentDate);
+            commentCard.append(
+                commentUsername,
+                commentContent,
+                commentDate
+            );
 
             // Only show controls for the comment owner
             if (comment.user_id === currentUser.user_id) {
@@ -307,7 +367,6 @@ async function deletePost(postId) {
             true
         );
 
-        alert("Post deleted successfully!");
         await loadPosts();
 
     } catch (error) {
@@ -342,6 +401,10 @@ createPostForm.addEventListener("submit", async function (event) {
         message.style.color = "green";
 
         createPostForm.reset();
+
+        // Return to first page after creating a post
+        currentPage = 1;
+
         await loadPosts();
 
     } catch (error) {
