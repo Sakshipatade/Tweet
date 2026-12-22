@@ -111,66 +111,111 @@ def deleteUser(id:int,db:dbSession, current_user:User |None = Depends(getCurrent
     return JSONResponse(content="User deleted successfully", status_code=status.HTTP_200_OK)
 
 
-# update user by him only, only after he is loggedIn
+
+# Update complete user information
 @router.put("/{id}")
-def updateUser(id:int, user:UserUpdate, db:dbSession, current_user:User | None = Depends(getCurrentUser)):
-    
+def updateUser(
+    id: int,
+    user: UserUpdate,
+    db: dbSession,
+    current_user: User | None = Depends(getCurrentUser)
+):
+
     if current_user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "User is Unauthorized")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User is Unauthorized"
+        )
 
     if current_user.user_id != id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You does not have the permission to modify the user information.")
-
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not allowed to modify this user."
+        )
 
     updated_user = user.model_dump()
 
-    # Validate values
-    for field, value in updated_user.items():
-        if value is None or (isinstance(value, str) and not value.strip()):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"{field} cannot be empty"
-            )
+    # Validate username
+    if not updated_user["username"].strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Username cannot be empty"
+        )
 
-        
-    password_changed = (
-        "password" in updated_user and not verifyPassword(updated_user["password"], current_user.password)
-    )
-
-    if password_changed:
-        updated_user["password"] = hashPassword(updated_user["password"])
-
-    no_changes = all(getattr(current_user, field) == value for field, value in updated_user.items())
-
-    if no_changes:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="No changes detected")
-
-    if "username" in updated_user:
+    # Check username uniqueness
+    if updated_user["username"] != current_user.username:
         try:
-            existing_user = db.scalar(select(User).where(User.username == updated_user.get("username"), User.user_id != current_user.user_id))
+            existing_user = db.scalar(
+                select(User).where(
+                    User.username == updated_user["username"],
+                    User.user_id != current_user.user_id
+                )
+            )
         except SQLAlchemyError as exc:
-            raise HTTPException(detail="Failed to check username", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)from exc
+            raise HTTPException(
+                detail="Failed to check username",
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            ) from exc
 
         if existing_user:
-            raise HTTPException(detail="Username already exists", status_code=status.HTTP_409_CONFLICT)
+            raise HTTPException(
+                detail="Username already exists",
+                status_code=status.HTTP_409_CONFLICT
+            )
 
-    # current_user.update(updated_user) this was used when the current_user was dictionary
-    for key,value in updated_user.items():
-        setattr(current_user,key,value)
+    # Verify current password
+    if not verifyPassword(
+        user.current_password,
+        current_user.password
+    ):
+        raise HTTPException(
+            detail="Current password is incorrect",
+            status_code=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Check whether new password is different
+    if user.current_password == user.new_password:
+        raise HTTPException(
+            detail="New password must be different",
+            status_code=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Check whether anything changed
+    if updated_user["username"] == current_user.username:
+        raise HTTPException(
+            detail="No changes detected",
+            status_code=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Update username and password
+    current_user.username = updated_user["username"]
+    current_user.password = hashPassword(user.new_password)
 
     try:
-        if password_changed:
-            db.execute(update(UserSession).where(UserSession.user_id == current_user.user_id, UserSession.is_revoked.is_(False))
-            .values(is_revoked= True)
+        # Revoke all active sessions
+        db.execute(
+            update(UserSession)
+            .where(
+                UserSession.user_id == current_user.user_id,
+                UserSession.is_revoked.is_(False)
+            )
+            .values(is_revoked=True)
         )
-            
+
         db.commit()
         db.refresh(current_user)
+
     except SQLAlchemyError as exc:
         db.rollback()
-        raise HTTPException(detail="failed to update the user", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)from exc
-    
-    return JSONResponse(content="User record updated successfully.", status_code= status.HTTP_200_OK)
+        raise HTTPException(
+            detail="Failed to update user",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+        ) from exc
+
+    return JSONResponse(
+        content="User record updated successfully.",
+        status_code=status.HTTP_200_OK
+    )
 
 
 # Update only the fields provided by the logged-in user
@@ -249,7 +294,7 @@ def updateSpecificField(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
             )
 
-        if not verifyPassword(current_user.password, current_password):
+        if not verifyPassword(current_password, current_user.password):
             raise HTTPException(
                 detail="Current password is incorrect",
                 status_code=status.HTTP_400_BAD_REQUEST
