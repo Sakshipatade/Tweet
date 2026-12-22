@@ -9,15 +9,36 @@
 </head>
 <body>
 
-    <div class="container">
+    <nav class="navbar">
+        <h2 class="logo">Tweet</h2>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="users.html">Explore Users</a>
+            <button id="logoutButton">Logout</button>
+        </div>
+    </nav>
+
+    <main class="profile-container">
+
         <h1>My Profile</h1>
 
-        <section class="profile-section">
+        <section class="profile-details">
             <h2>Profile Details</h2>
-            <p>User ID: <span id="userId"></span></p>
-            <p>Username: <span id="username"></span></p>
+
+            <div class="profile-info">
+                <p>
+                    <span>User ID</span>
+                    <strong id="userId"></strong>
+                </p>
+
+                <p>
+                    <span>Username</span>
+                    <strong id="username"></strong>
+                </p>
+            </div>
+
             <p id="profileMessage"></p>
-            <button id="logoutButton">Logout</button>
         </section>
 
         <section class="profile-posts">
@@ -30,8 +51,7 @@
             <div id="myCommentsContainer"></div>
         </section>
 
-        <a href="index.html">Back to Home</a>
-    </div>
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/profile.js"></script>

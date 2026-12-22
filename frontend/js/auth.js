@@ -66,6 +66,9 @@ if (loginForm) {
             message.textContent = "Login successful!";
             message.style.color = "green";
 
+            window.location.href = "index.html";
+
+
         } catch (error) {
             message.textContent = error.message;
             message.style.color = "red";

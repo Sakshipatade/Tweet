@@ -82,11 +82,19 @@ async function loadPosts() {
             content.textContent = post.content;
 
             const date = document.createElement("small");
-            date.textContent = new Date(post.created_at).toLocaleString();
+            date.textContent = new Date(
+                post.created_at
+            ).toLocaleString();
 
-            postCard.append(username, content, date);
+            postCard.append(username, content);
 
-            // Edit and delete buttons for own posts
+            // Post footer: date and action buttons
+            const postFooter = document.createElement("div");
+            postFooter.className = "post-footer";
+
+            postFooter.appendChild(date);
+
+            // Only show buttons for the post owner
             if (post.user_id === currentUser.user_id) {
                 const editButton = document.createElement("button");
                 editButton.textContent = "Edit";
@@ -104,8 +112,15 @@ async function loadPosts() {
                     deletePost(post.post_id);
                 });
 
-                postCard.append(editButton, deleteButton);
+                const postActions = document.createElement("div");
+                postActions.className = "post-actions";
+
+                postActions.append(editButton, deleteButton);
+                postFooter.appendChild(postActions);
             }
+
+            postCard.appendChild(postFooter);
+
 
             // Comments section
             const commentsSection = document.createElement("div");
@@ -118,6 +133,7 @@ async function loadPosts() {
             commentsContainer.className = "comments-container";
 
             commentsSection.append(commentsHeading, commentsContainer);
+
 
             // Add comment form
             const commentForm = document.createElement("form");
@@ -177,12 +193,17 @@ async function loadPosts() {
 
             commentsSection.appendChild(commentForm);
             postCard.appendChild(commentsSection);
+
             postsContainer.appendChild(postCard);
 
-            await loadComments(post, commentsContainer, currentUser);
+            await loadComments(
+                post,
+                commentsContainer,
+                currentUser
+            );
         }
 
-        // Display pagination only once after rendering posts
+        // Display pagination after rendering all posts
         displayPagination();
 
     } catch (error) {
@@ -223,13 +244,13 @@ async function loadComments(post, commentsContainer, currentUser) {
                 comment.created_at
             ).toLocaleString();
 
-            commentCard.append(
-                commentUsername,
-                commentContent,
-                commentDate
-            );
+            // Comment footer: date and action buttons
+            const commentFooter = document.createElement("div");
+            commentFooter.className = "comment-footer";
 
-            // Only show controls for the comment owner
+            commentFooter.appendChild(commentDate);
+
+            // Only show buttons for the comment owner
             if (comment.user_id === currentUser.user_id) {
                 const editButton = document.createElement("button");
                 editButton.textContent = "Edit";
@@ -257,8 +278,18 @@ async function loadComments(post, commentsContainer, currentUser) {
                     );
                 });
 
-                commentCard.append(editButton, deleteButton);
+                const commentActions = document.createElement("div");
+                commentActions.className = "comment-actions";
+
+                commentActions.append(editButton, deleteButton);
+                commentFooter.appendChild(commentActions);
             }
+
+            commentCard.append(
+                commentUsername,
+                commentContent,
+                commentFooter
+            );
 
             commentsContainer.appendChild(commentCard);
         });
