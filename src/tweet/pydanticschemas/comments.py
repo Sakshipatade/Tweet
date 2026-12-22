@@ -24,3 +24,11 @@ class CommentResponse(BaseModel):
     username: str = Field(validation_alias=AliasPath("user", "username"))
     comment_content: str
     created_at: datetime
+
+    post_content: str = Field(
+        validation_alias=AliasPath("post", "content")
+    )
+
+    post_username: str = Field(
+        validation_alias=AliasPath("post", "user", "username")
+    )
