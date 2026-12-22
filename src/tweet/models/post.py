@@ -23,3 +23,4 @@ class Post(Base):
     )
 
     user: Mapped["User"] = relationship(back_populates="posts")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="post")
