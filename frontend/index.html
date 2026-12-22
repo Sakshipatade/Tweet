@@ -9,41 +9,65 @@
 </head>
 <body>
 
-    <div class="home-container">
-        <a href="profile.html">My Profile</a>
-        <a href="users.html">Explore Users</a>
-        <h1>Welcome to Tweet!</h1>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Tweet</a>
 
-        <div class="profile-card">
-            <h2>Your Profile</h2>
-            <p>User ID: <span id="userId"></span></p>
-            <p>Username: <span id="username"></span></p>
+            <div class="nav-links">
+                <a href="profile.html">My Profile</a>
+                <a href="users.html">Explore Users</a>
+                <button id="logoutButton" class="logout-button">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="home-container">
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <h1>Welcome to Tweet!</h1>
+            <p>Share your thoughts with the world.</p>
+        </section>
+
+        <!-- Hidden profile information retained for home.js -->
+        <div hidden>
+            <span id="userId"></span>
+            <span id="username"></span>
+            <p id="homeMessage"></p>
         </div>
 
-        <button id="logoutButton">Logout</button>
-
+        <!-- Create Post Section -->
         <section class="create-post-section">
             <h2>Create a Post</h2>
+
             <form id="createPostForm">
                 <textarea
-                id="postContent"
-                placeholder="What's on your mind?"
-                required></textarea>
+                    id="postContent"
+                    placeholder="What's on your mind?"
+                    required
+                ></textarea>
+
                 <button type="submit">Publish Post</button>
             </form>
+
             <p id="createPostMessage"></p>
         </section>
 
-
+        <!-- Latest Posts Section -->
         <section class="posts-section">
             <h2>Latest Posts</h2>
+
             <p id="postsMessage"></p>
-            <div id="postsContainer"><!-- Posts will appear here --></div>
+
+            <div id="postsContainer">
+                <!-- Posts will appear here -->
+            </div>
+
+            <div id="paginationControls"></div>
         </section>
 
-        <p id="homeMessage"></p>
-        <div id="paginationControls"></div>
-    </div>
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/home.js"></script>

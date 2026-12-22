@@ -1,5 +1,8 @@
 
-/* General Reset */
+/* =========================
+   GENERAL RESET
+========================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -8,11 +11,15 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f7fb;
+    background-color: #f3f5f8;
     color: #252a35;
 }
 
-/* Login Container */
+
+/* =========================
+   LOGIN AND REGISTRATION
+========================= */
+
 .login-container {
     min-height: 100vh;
     display: flex;
@@ -21,7 +28,6 @@ body {
     padding: 20px;
 }
 
-/* Login Card */
 .login-card {
     width: 100%;
     max-width: 420px;
@@ -31,7 +37,6 @@ body {
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
 }
 
-/* Logo */
 .logo {
     color: #496b9b;
     font-size: 32px;
@@ -39,7 +44,6 @@ body {
     margin-bottom: 25px;
 }
 
-/* Heading */
 .login-card h2 {
     text-align: center;
     margin-bottom: 10px;
@@ -53,7 +57,6 @@ body {
     margin-bottom: 30px;
 }
 
-/* Form */
 .form-group {
     margin-bottom: 20px;
 }
@@ -78,7 +81,6 @@ body {
     border-color: #496b9b;
 }
 
-/* Login and Registration Buttons */
 #loginButton,
 #registerButton {
     width: 100%;
@@ -98,14 +100,12 @@ body {
     background-color: #36547d;
 }
 
-/* Login Message */
 #loginMessage {
     text-align: center;
     font-size: 14px;
     margin-top: 15px;
 }
 
-/* Registration Link */
 .signup-text {
     text-align: center;
     margin-top: 25px;
@@ -123,45 +123,114 @@ body {
     text-decoration: underline;
 }
 
-/* Mobile Responsive */
-@media (max-width: 480px) {
-    .login-card {
-        padding: 28px 22px;
-    }
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+.navbar {
+    width: 100%;
+    background-color: #263b55;
+    padding: 16px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-/* Posts Section */
+.nav-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
 
-.posts-section {
-    max-width: 700px;
-    margin: 30px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-.post-card {
+.nav-logo {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #b9cde8;
+}
+
+.logout-button {
+    padding: 9px 18px;
     background-color: #ffffff;
-    padding: 20px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    color: #263b55;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
 }
 
-.post-card h3 {
-    color: #496b9b;
-    margin-bottom: 10px;
+.logout-button:hover {
+    background-color: #e2e8f0;
 }
 
-.post-card p {
-    color: #333333;
-    margin-bottom: 12px;
+
+/* =========================
+   HOME PAGE
+========================= */
+
+.home-container {
+    width: 100%;
+    max-width: 750px;
+    margin: auto;
+    padding: 30px 20px;
 }
 
-.post-card small {
-    color: #888888;
+.welcome-section {
+    text-align: center;
+    margin: 15px 0 30px;
 }
+
+.welcome-section h1 {
+    font-size: 30px;
+    color: #263b55;
+    margin-bottom: 8px;
+}
+
+.welcome-section p {
+    color: #707784;
+    font-size: 15px;
+}
+
+
+/* =========================
+   CREATE POST
+========================= */
 
 .create-post-section {
-    max-width: 700px;
-    margin: 30px auto;
+    background-color: #ffffff;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.create-post-section h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #263b55;
 }
 
 #createPostForm {
@@ -172,22 +241,87 @@ body {
 
 #postContent {
     width: 100%;
-    min-height: 100px;
+    min-height: 110px;
     padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    border: 1px solid #dce1e8;
+    border-radius: 7px;
     font-size: 15px;
+    font-family: Arial, sans-serif;
     resize: vertical;
+    outline: none;
+}
+
+#postContent:focus {
+    border-color: #496b9b;
 }
 
 #createPostForm button {
     padding: 12px;
     background-color: #496b9b;
-    color: white;
+    color: #ffffff;
     border: none;
     border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
+    transition: 0.3s;
 }
+
+#createPostForm button:hover {
+    background-color: #36547d;
+}
+
+#createPostMessage {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+
+/* =========================
+   POSTS SECTION
+========================= */
+
+.posts-section h2 {
+    font-size: 21px;
+    color: #263b55;
+    margin-bottom: 15px;
+}
+
+#postsMessage {
+    margin-bottom: 12px;
+    color: #707784;
+}
+
+.post-card {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.post-card h3 {
+    color: #496b9b;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.post-card p {
+    color: #333333;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.post-card small {
+    color: #888888;
+    font-size: 12px;
+}
+
+
+/* =========================
+   EDIT AND DELETE BUTTONS
+========================= */
 
 .edit-button,
 .delete-button {
@@ -215,16 +349,25 @@ body {
     background-color: #b52b27;
 }
 
+
+/* =========================
+   COMMENTS
+========================= */
+
 .comments-section {
     margin-top: 20px;
     padding-top: 15px;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid #e1e5eb;
+}
+
+.comments-section h4 {
+    margin-bottom: 10px;
 }
 
 .comment-card {
-    padding: 10px;
+    padding: 12px;
     margin: 10px 0;
-    background-color: #f5f5f5;
+    background-color: #f5f6f8;
     border-radius: 6px;
 }
 
@@ -240,28 +383,231 @@ body {
 
 .comment-form input {
     flex: 1;
-    padding: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #dce1e8;
+    border-radius: 5px;
 }
 
 .comment-form button {
-    padding: 8px 14px;
+    padding: 9px 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f8f8f8;
     cursor: pointer;
 }
+
+
+/* =========================
+   PAGINATION
+========================= */
 
 #paginationControls {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 15px;
-    margin: 20px 0;
+    margin: 25px 0;
 }
 
 #paginationControls button {
-    padding: 8px 16px;
+    padding: 9px 17px;
+    background-color: #496b9b;
+    color: white;
+    border: none;
+    border-radius: 5px;
     cursor: pointer;
+}
+
+#paginationControls button:hover:not(:disabled) {
+    background-color: #36547d;
 }
 
 #paginationControls button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 600px) {
+
+    .nav-container {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .welcome-section h1 {
+        font-size: 25px;
+    }
+
+    .home-container {
+        padding: 20px 14px;
+    }
+
+    .create-post-section {
+        padding: 17px;
+    }
+
+    .post-card {
+        padding: 15px;
+    }
+
+    .comment-form {
+        flex-direction: column;
+    }
+
+    .comment-form button {
+        align-self: flex-start;
+    }
+
+    .login-card {
+        padding: 28px 22px;
+    }
+}
+
+
+
+.comment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.comment-actions button {
+    padding: 6px 13px;
+    margin: 0;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    color: white;
+}
+
+
+/* Post date and action buttons */
+.post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.post-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.post-actions button {
+    padding: 6px 13px;
+    margin: 0;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    color: white;
+}
+
+
+/* Profile Page */
+
+.profile-container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.profile-container > h1 {
+    font-size: 27px;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+.profile-details,
+.profile-posts,
+.profile-comments {
+    background: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.profile-details h2,
+.profile-posts h2,
+.profile-comments h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+    color: #222;
+}
+
+.profile-info p {
+    display: flex;
+    justify-content: space-between;
+    max-width: 400px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-info p:last-child {
+    border-bottom: none;
+}
+
+.profile-info span {
+    color: #666;
+}
+
+.profile-info strong {
+    color: #222;
+}
+
+.profile-posts .post-card,
+.profile-comments .comment-card {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-posts .post-card:last-child,
+.profile-comments .comment-card:last-child {
+    border-bottom: none;
+}
+
+.profile-posts .post-card p,
+.profile-comments .comment-card p {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.profile-posts .post-card small {
+    color: #777;
+    font-size: 12px;
+}
+
+#profileMessage {
+    color: #d93025;
+    margin-top: 10px;
+    font-size: 14px;
 }
