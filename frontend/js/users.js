@@ -5,13 +5,21 @@ const searchInput = document.getElementById("searchUser");
 
 let allUsers = [];
 
+
 async function loadUsers() {
     try {
+        usersMessage.textContent = "Loading users...";
+
         allUsers = await apiRequest("/users", "GET", null, true);
+
+        if (!Array.isArray(allUsers)) {
+            throw new Error("Invalid response from server.");
+        }
 
         displayUsers(allUsers);
 
     } catch (error) {
+        usersContainer.innerHTML = "";
         usersMessage.textContent = error.message;
 
         if (error.message === "Please login first.") {
@@ -54,15 +62,17 @@ function displayUsers(users) {
 
 
 // Search users by username
-searchInput.addEventListener("input", function () {
-    const searchValue = searchInput.value.trim().toLowerCase();
+if (searchInput) {
+    searchInput.addEventListener("input", function () {
+        const searchValue = searchInput.value.trim().toLowerCase();
 
-    const filteredUsers = allUsers.filter(function (user) {
-        return user.username.toLowerCase().includes(searchValue);
+        const filteredUsers = allUsers.filter(function (user) {
+            return user.username.toLowerCase().includes(searchValue);
+        });
+
+        displayUsers(filteredUsers);
     });
-
-    displayUsers(filteredUsers);
-});
+}
 
 
 loadUsers();
