@@ -1,4 +1,8 @@
 
+document.getElementById("backButton").addEventListener("click", function () {
+    window.location.href = "users.html";
+});
+
 async function loadUserProfile() {
     const params = new URLSearchParams(window.location.search);
     const userId = params.get("id");
@@ -16,7 +20,7 @@ async function loadUserProfile() {
             "/users/profile", "GET", null, true
         );
 
-        // Get selected user's details
+        // Get all users and find the selected user
         const users = await apiRequest(
             "/users", "GET", null, true
         );
@@ -56,7 +60,7 @@ async function loadUserPosts(userId, currentUser) {
 
         container.innerHTML = "";
 
-        if (posts.length === 0) {
+        if (!Array.isArray(posts) || posts.length === 0) {
             container.textContent = "This user hasn't created any posts yet.";
             return;
         }
@@ -74,7 +78,12 @@ async function loadUserPosts(userId, currentUser) {
             const date = document.createElement("small");
             date.textContent = new Date(post.created_at).toLocaleString();
 
-            card.append(username, content, date);
+            const postFooter = document.createElement("div");
+            postFooter.className = "post-footer";
+
+            postFooter.appendChild(date);
+
+            card.append(username, content, postFooter);
 
             // Comments section
             const commentsSection = document.createElement("div");
@@ -105,8 +114,7 @@ async function loadUserPosts(userId, currentUser) {
 
             commentForm.append(
                 commentInput,
-                submitButton,
-                commentMessage
+                submitButton
             );
 
             commentForm.addEventListener("submit", async function (event) {
@@ -144,7 +152,8 @@ async function loadUserPosts(userId, currentUser) {
                 }
             });
 
-            commentsSection.appendChild(commentForm);
+            commentsSection.append(commentForm, commentMessage);
+
             card.appendChild(commentsSection);
             container.appendChild(card);
 
@@ -189,11 +198,11 @@ async function loadComments(post, commentsContainer, currentUser) {
                 comment.created_at
             ).toLocaleString();
 
-            commentCard.append(
-                commentUsername,
-                commentContent,
-                commentDate
-            );
+            const commentFooter = document.createElement("div");
+            commentFooter.className = "comment-footer";
+
+            const commentActions = document.createElement("div");
+            commentActions.className = "comment-actions";
 
             // Only comment owner gets Edit/Delete buttons
             if (comment.user_id === currentUser.user_id) {
@@ -223,8 +232,16 @@ async function loadComments(post, commentsContainer, currentUser) {
                     );
                 });
 
-                commentCard.append(editButton, deleteButton);
+                commentActions.append(editButton, deleteButton);
             }
+
+            commentFooter.append(commentDate, commentActions);
+
+            commentCard.append(
+                commentUsername,
+                commentContent,
+                commentFooter
+            );
 
             commentsContainer.appendChild(commentCard);
         });
