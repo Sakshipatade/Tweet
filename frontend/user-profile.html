@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,28 +8,55 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Tweet</a>
 
-    <div class="container">
-        <h1>User Profile</h1>
+            <div class="nav-links">
+                <a href="profile.html">My Profile</a>
+                <a href="users.html">Explore Users</a>
+                <button id="logoutButton" class="logout-button">Logout</button>
+            </div>
+        </div>
+    </nav>
 
-        <a href="index.html">Home</a>
-        <a href="users.html">Explore Users</a>
+    <main class="home-container">
+
+        <section class="profile-heading">
+            <h1>User Profile</h1>
+            <p>View profile details and explore their posts.</p>
+
+                <button id="backButton" class="back-button">
+                ← Back to Explore Users
+                </button>
+        </section>
 
         <section class="profile-section">
             <h2>Profile Details</h2>
-            <p>User ID: <span id="userId"></span></p>
-            <p>Username: <span id="username"></span></p>
+
+            <div class="profile-info">
+                <div class="profile-info-item">
+                    <span>User ID</span>
+                    <strong id="userId"></strong>
+                </div>
+
+                <div class="profile-info-item">
+                    <span>Username</span>
+                    <strong id="username"></strong>
+                </div>
+            </div>
+
             <p id="profileMessage"></p>
         </section>
 
-        <section>
+        <section class="profile-posts">
             <h2>User Posts</h2>
             <div id="userPostsContainer"></div>
         </section>
-    </div>
+
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/user-profile.js"></script>
-
 </body>
 </html>

@@ -8,25 +8,45 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Tweet</a>
 
-    <div class="container">
-        <h1>Explore Users</h1>
+            <div class="nav-links">
+                <a href="profile.html">My Profile</a>
+                <a href="users.html">Explore Users</a>
+                <button id="logoutButton" class="logout-button">Logout</button>
+            </div>
+        </div>
+    </nav>
 
-        <a href="index.html">Home</a>
-        <a href="profile.html">My Profile</a>
+    <main class="home-container">
+        <section class="users-heading">
+            <h1>Explore Users</h1>
+            <p>Discover other people in the Tweet community.</p>
+        </section>
 
-        <input
-            type="text"
-            id="searchUser"
-            placeholder="Search by username..."
-        >
+        <section class="users-section">
 
-        <div id="usersContainer"></div>
-        <p id="usersMessage"></p>
-    </div>
+            <section class="users-section">
+                <h2>All Users</h2>
+
+                <input
+                    type="text"
+                    id="searchUser"
+                    placeholder="Search users by username..."
+                >
+
+                <div id="usersContainer"></div>
+                <p id="usersMessage"></p>
+            </section>
+
+            <div id="usersContainer"></div>
+            <p id="usersMessage"></p>
+        </section>
+    </main>
 
     <script src="js/api.js"></script>
     <script src="js/users.js"></script>
-
 </body>
 </html>
