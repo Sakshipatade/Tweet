@@ -60,21 +60,31 @@ def getAllComments(db:dbSession, current_user:User|None = Depends(getCurrentUser
     return comments
 
 
-# get comments written by me OR current loggedIn user
 @router.get("/comments/me", response_model=list[CommentResponse])
-def getMyComments(db:dbSession, current_user:User|None = Depends(getCurrentUser)):
+def getMyComments(
+    db: dbSession,
+    current_user: User | None = Depends(getCurrentUser)
+):
 
     if current_user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "User is Unauthorized")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User is Unauthorized"
+        )
 
     try:
-        comments = db.scalars(select(Comment).where(Comment.user_id==current_user.user_id)).all()
-    except SQLAlchemyError as exc:
-        raise HTTPException(detail="Failed to retrieve comments", status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from exc
+        comments = db.scalars(
+            select(Comment)
+            .where(Comment.user_id == current_user.user_id)
+            .order_by(Comment.created_at.desc())
+        ).all()
 
-    if not comments:
-        return JSONResponse(content={"message": "No comments found."},status_code=status.HTTP_200_OK)
- 
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            detail="Failed to retrieve comments",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+        ) from exc
+
     return comments
 
 
