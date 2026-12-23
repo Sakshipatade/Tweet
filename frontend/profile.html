@@ -9,33 +9,39 @@
 </head>
 <body>
 
+    <!-- Navigation Bar -->
     <nav class="navbar">
-        <h2 class="logo">Tweet</h2>
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Tweet</a>
 
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="users.html">Explore Users</a>
-            <button id="logoutButton">Logout</button>
+            <div class="nav-links">
+                <a href="profile.html">My Profile</a>
+                <a href="users.html">Explore Users</a>
+                <button id="logoutButton" class="logout-button">Logout</button>
+            </div>
         </div>
     </nav>
 
-    <main class="profile-container">
+    <main class="home-container">
 
-        <h1>My Profile</h1>
+        <section class="profile-heading">
+            <h1>My Profile</h1>
+            <p>Manage your profile and view your activity.</p>
+        </section>
 
-        <section class="profile-details">
+        <section class="profile-section">
             <h2>Profile Details</h2>
 
             <div class="profile-info">
-                <p>
+                <div class="profile-info-item">
                     <span>User ID</span>
                     <strong id="userId"></strong>
-                </p>
+                </div>
 
-                <p>
+                <div class="profile-info-item">
                     <span>Username</span>
                     <strong id="username"></strong>
-                </p>
+                </div>
             </div>
 
             <p id="profileMessage"></p>
