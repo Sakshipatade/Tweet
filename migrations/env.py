@@ -15,7 +15,7 @@ from alembic import context
 
 config = context.config
 
-load_dotenv()
+load_dotenv(".env.local")
 
 database_url = os.getenv("DATABASE_URL")
 

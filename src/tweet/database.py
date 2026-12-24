@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-load_dotenv() #loaded .env file
+load_dotenv(".env.local") #loaded .env file
 
 DATABASE_URL = os.getenv("DATABASE_URL") #get the DATABASE_URL from .env file 
 
