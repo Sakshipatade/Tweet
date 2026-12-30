@@ -1,8 +1,9 @@
 
-# Tweet – Social Networking REST API
+# Tweet – Social Networking Web Application
 
 A RESTful social networking API built with **Python, FastAPI, and PostgreSQL**. Tweet allows users to register, authenticate, manage profiles, publish posts, and interact through comments.
 
+**Live Demo:**[Live](https://tweetweb.netlify.app/)
 **Live API Documentation:** [Swagger UI](https://tweet-fqqd.onrender.com/docs)
 **Alternative Documentation:** [ReDoc](https://tweet-fqqd.onrender.com/redoc)
 
