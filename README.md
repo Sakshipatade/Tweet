@@ -87,6 +87,4 @@ You can also explore the deployed API:
 - **Live Swagger UI:** [https://tweet-fqqd.onrender.com/docs](https://tweet-fqqd.onrender.com/docs)
 - **Live ReDoc:** [https://tweet-fqqd.onrender.com/redoc](https://tweet-fqqd.onrender.com/redoc)
 
-## Repository
 
-[GitHub – Tweet](https://github.com/Sakshipatade/Tweet)
